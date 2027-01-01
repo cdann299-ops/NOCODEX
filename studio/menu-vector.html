@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Vector & Ikon</title>
+<style>
+:root{--bg:#eef0f4;--panel:#fff;--ink:#171a21;--mute:#626978;--line:#d9dde5;--acc:#4f46e5;--accink:#fff;--code:#11141b;--codeink:#e3e7f0}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1015;--panel:#171a22;--ink:#e9ebf1;--mute:#9aa1b1;--line:#2b303c;--acc:#818cf8;--accink:#0e1015;--code:#0a0c11}}
+:root[data-theme=dark]{--bg:#0e1015;--panel:#171a22;--ink:#e9ebf1;--mute:#9aa1b1;--line:#2b303c;--acc:#818cf8;--accink:#0e1015;--code:#0a0c11}
+:root[data-theme=light]{--bg:#eef0f4;--panel:#fff;--ink:#171a21;--mute:#626978;--line:#d9dde5;--acc:#4f46e5;--accink:#fff;--code:#11141b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:0 auto;padding:20px 14px 48px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 10px}
+p{margin:2px 0 0;color:var(--mute)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+button.main,.tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+textarea{display:block;width:100%;height:300px;margin-top:10px;resize:vertical;background:var(--code);color:var(--codeink);border:0;border-radius:8px;padding:12px;font:13px/1.55 ui-monospace,Consolas,monospace;white-space:pre;tab-size:2}
+.spacer{flex:1}
+#wrap{width:100%;display:flex;justify-content:center;margin-bottom:10px}
+#box{position:relative;overflow:hidden;border:1px solid var(--line);background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/20px 20px}
+#box iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:transparent;color-scheme:normal}
+#err{color:#dc2626;font:12px ui-monospace,monospace;white-space:pre-wrap;margin-top:8px}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+label.in{flex-direction:row;align-items:center;gap:6px}
+label select,label input{color:var(--ink);font-size:15px}
+input[type=number]{width:96px}
+progress{width:100%;height:10px;accent-color:var(--acc);margin-top:10px}
+#info,#status{font-size:13px;color:var(--mute);margin-top:8px}
+[hidden]{display:none!important}
+nav a{color:inherit;text-decoration:none;padding:7px 12px;border:1px solid var(--line);border-radius:8px}nav a[aria-current]{background:var(--acc);color:var(--accink);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<nav class="row"><a href="menu-video.html">Video & animasi</a><a href="menu-gambar.html">Gambar</a><a href="menu-vector.html" aria-current=page>Vector & ikon</a></nav>
+<header><h1>Studio Vector & Ikon</h1><p>Tempel kode SVG (boleh dihias CSS atau JavaScript), lalu unduh sebagai vector atau ikon.</p></header>
+
+<section>
+  <h2>1. Kode</h2>
+  <div class="row" role="tablist">
+    <button class="tab" role="tab" data-t="html" aria-selected="true">HTML</button>
+    <button class="tab" role="tab" data-t="css" aria-selected="false">CSS</button>
+    <button class="tab" role="tab" data-t="js" aria-selected="false">JavaScript</button>
+    <span class="spacer"></span>
+    <select id="example" aria-label="Muat contoh"><option value="">Muat contoh…</option><option value="0">Ikon bintang (SVG)</option></select>
+    <button id="clear">Kosongkan</button>
+  </div>
+  <textarea id="html" spellcheck="false" aria-label="Kode HTML" placeholder="Tempel kode <svg> di sini"></textarea>
+  <textarea id="css" spellcheck="false" aria-label="Kode CSS" hidden></textarea>
+  <textarea id="js" spellcheck="false" aria-label="Kode JavaScript" hidden></textarea>
+</section>
+
+<section>
+  <h2>2. Preview</h2>
+  <div id="wrap"><div id="box"></div></div>
+  <div class="row">
+    <button id="refresh" class="main">↻ Refresh Preview</button>
+  </div>
+  <div id="err" role="alert"></div>
+</section>
+
+<section>
+  <h2>3. Rasio dan resolusi</h2>
+  <div class="row">
+    <label>Ukuran pixel<select id="px"><option value="16">16 × 16 px</option><option value="24">24 × 24 px</option><option value="32">32 × 32 px</option><option value="48">48 × 48 px</option><option value="64">64 × 64 px</option><option value="128">128 × 128 px</option><option value="256">256 × 256 px</option><option value="512" selected>512 × 512 px</option><option value="1024">1024 × 1024 px</option><option value="custom">Kustom (px)</option><option value="">Ikuti rasio</option></select></label>
+    <label>Rasio<select id="ratio"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:5</option><option>4:3</option><option>21:9</option><option value="custom">Kustom</option></select></label>
+    <label>Resolusi<select id="res"><option value="480">480p</option><option value="720">720p HD</option><option value="1080" selected>1080p Full HD</option><option value="1440">1440p 2K</option><option value="2160">2160p 4K</option></select></label>
+    <label class="cust" hidden>Lebar (px)<input type="number" id="cw" value="1200" min="1" max="4096"></label>
+    <label class="cust" hidden>Tinggi (px)<input type="number" id="ch" value="800" min="1" max="4096"></label>
+  </div>
+  <div id="info"></div>
+</section>
+
+<section>
+  <h2>4. Jenis file dan unduh</h2>
+  <div class="row">
+    <label>Jenis file<select id="fmt"><option value="svg">SVG (vector)</option><option value="ico">ICO (ikon, maks. 256 px)</option><option value="png">PNG (ikon)</option><option value="csv">CSV (data bentuk)</option><option value="json">JSON (data bentuk)</option></select></label>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <label>Latar belakang<select id="bg"><option value="transparent">Transparan</option><option value="solid">Solid (pilih warna)</option></select></label>
+    <label class="solid" hidden>Warna<input type="color" id="color" value="#ffffff"></label>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button type="button" id="pickDir">📁 Pilih folder</button>
+    <button type="button" id="clearDir" hidden>Pakai unduhan biasa</button>
+  </div>
+  <div id="dirInfo" style="margin-top:6px">Lokasi simpan: folder Unduhan bawaan browser</div>
+  <div class="row" style="margin-top:12px">
+    <button id="go" class="main">⬇ Buat &amp; Unduh</button>
+    <button id="cancel" hidden>Batal</button>
+  </div>
+  <progress id="prog" value="0" max="1" hidden></progress>
+  <div id="status" role="status"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const BASE = 720; // sisi pendek "kanvas desain"; resolusi ekspor diskalakan dari sini
+
+const EXAMPLES = [
+{html:`<div class="scene">
+  <div class="ring"></div>
+  <h1>Halo Animasi!</h1>
+  <div class="dots"><i></i><i></i><i></i></div>
+</div>`,
+css:`body{margin:0;height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#1e1b4b,#7c3aed);font-family:system-ui,sans-serif;overflow:hidden}
+.scene{display:grid;justify-items:center;gap:40px}
+.ring{width:200px;height:200px;border-radius:50%;border:22px solid #fff3;border-top-color:#fbbf24;animation:spin 1.4s linear infinite}
+h1{margin:0;color:#fff;font-size:76px;animation:naik 1.2s ease-out both}
+.dots{display:flex;gap:18px}
+.dots i{width:28px;height:28px;border-radius:50%;background:#34d399;animation:lompat .9s ease-in-out infinite alternate}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes naik{from{opacity:0;transform:translateY(60px)}}
+@keyframes lompat{to{transform:translateY(-34px)}}`, js:''},
+{html:`<canvas id="c"></canvas>`,
+css:`body{margin:0;background:#07111f;overflow:hidden}canvas{display:block;width:100vw;height:100vh}`,
+js:`const c = document.getElementById('c'), x = c.getContext('2d');
+const d = window.devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+c.width = W * d; c.height = H * d; x.scale(d, d);
+const p = Array.from({length: 140}, (_, i) => ({a: i * 2.4, r: 20 + i * 2.6, s: 0.4 + (i % 7) / 10}));
+function gambar(t) {
+  x.fillStyle = '#07111f'; x.fillRect(0, 0, W, H);
+  for (const q of p) {
+    const a = q.a + t / 1000 * q.s;
+    x.fillStyle = 'hsl(' + (q.r + t / 20) % 360 + ' 90% 65%)';
+    x.beginPath();
+    x.arc(W / 2 + Math.cos(a) * q.r, H / 2 + Math.sin(a) * q.r * 0.7, 6, 0, 7);
+    x.fill();
+  }
+  requestAnimationFrame(gambar);
+}
+requestAnimationFrame(gambar);`}
+];
+
+/* ---------- jam virtual yang disuntikkan ke dalam preview ---------- */
+function runtime(scale) {
+  let now = 0, id = 1;
+  const timers = new Map(); let rafs = new Map();
+  const births = new WeakMap(), RealDate = Date, epoch = RealDate.now();
+  const report = e => { try { parent.postMessage({studioError: String(e && e.message || e)}, '*'); } catch (_) {} };
+  addEventListener('error', e => report(e.message));
+  addEventListener('unhandledrejection', e => report(e.reason));
+  Object.defineProperty(window, 'devicePixelRatio', {get: () => scale, configurable: true});
+  const gc = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, o) {
+    if (/webgl/.test(type)) o = Object.assign({}, o, {preserveDrawingBuffer: true});
+    return gc.call(this, type, o);
+  };
+  const add = (fn, ms, args, every) => { const k = id++; timers.set(k, {t: now + Math.max(+ms || 0, every ? 4 : 0), fn, args, every: every && Math.max(+ms || 0, 4)}); return k; };
+  window.setTimeout = (fn, ms, ...a) => add(fn, ms, a, false);
+  window.setInterval = (fn, ms, ...a) => add(fn, ms, a, true);
+  window.clearTimeout = window.clearInterval = k => timers.delete(k);
+  window.requestAnimationFrame = fn => { const k = id++; rafs.set(k, fn); return k; };
+  window.cancelAnimationFrame = k => rafs.delete(k);
+  performance.now = () => now;
+  window.Date = class extends RealDate {
+    constructor(...a) { if (a.length) super(...a); else super(epoch + now); }
+    static now() { return epoch + now; }
+  };
+  const safe = (fn, args) => { try { if (typeof fn === 'function') fn(...args); } catch (e) { report(e); } };
+  function sync() {
+    for (const a of document.getAnimations()) {
+      if (!births.has(a)) births.set(a, now);
+      try { a.pause(); a.currentTime = now - births.get(a); } catch (_) {}
+    }
+  }
+  let frame = 0;
+  window.__clock = {
+    advance(to) {
+      // langkah tetap 60 Hz supaya hasil ekspor sama dengan preview
+      while ((frame + 1) * 1000 / 60 <= to + 0.01) {
+        const next = ++frame * 1000 / 60;
+        sync();
+        for (let guard = 0; guard < 2000; guard++) {
+          let key = null, first = null;
+          for (const [k, v] of timers) if (v.t <= next && (!first || v.t < first.t)) { key = k; first = v; }
+          if (!first) break;
+          now = Math.max(now, first.t);
+          if (first.every) first.t += first.every; else timers.delete(key);
+          safe(first.fn, first.args);
+        }
+        now = next;
+        const run = rafs; rafs = new Map();
+        for (const fn of run.values()) safe(fn, [now]);
+      }
+      sync();
+    }
+  };
+}
+
+function compose(scale) {
+  let html = $('html').value;
+  const css = $('css').value, js = $('js').value;
+  const clock = scale ? '<script>(' + runtime.toString() + ')(' + scale + ')<\/script>' : '';
+  if (!/<html[\s>]|<!doctype/i.test(html))
+    html = '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>\n' + html + '\n</body></html>';
+  const style = css ? '<style>\n' + css + '\n</style>' : '';
+  const script = js ? '<script>\n' + js.replace(/<\/script/gi, '<\\/script') + '\n<\/script>' : '';
+  if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, m => m + clock);
+  else html = html.replace(/<html[^>]*>|<!doctype[^>]*>/i, m => m + clock);
+  html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, () => style + '</head>') : html + style;
+  const i = html.toLowerCase().lastIndexOf('</body>');
+  return i < 0 ? html + script : html.slice(0, i) + script + html.slice(i);
+}
+
+/* ---------- ukuran ---------- */
+function size() {
+  const clamp = v => Math.min(4096, Math.max(1, Math.round(+v) || 1));
+  const p = $('px').value;
+  let w, h;
+  if (p === 'custom') { w = clamp($('cw').value); h = clamp($('ch').value); }
+  else if (p) w = h = +p;
+  else if ($('ratio').value === 'custom') { w = clamp($('cw').value); h = clamp($('ch').value); }
+  else {
+    const [a, b] = $('ratio').value.split(':').map(Number), s = +$('res').value;
+    w = Math.round(a >= b ? s * a / b : s); h = Math.round(a >= b ? s : s * b / a);
+  }
+  const scale = Math.min(w, h) / BASE;
+  return {w, h, scale, vw: Math.round(w / scale), vh: Math.round(h / scale)};
+}
+
+function bgCss() {
+  const m = $('bg').value;
+  return m === 'code' ? '' : '<style>html{background:' + (m === 'solid' ? $('color').value : 'transparent') + ' !important}body{background:transparent !important}</style>';
+}
+function mount(container, dim) {
+  const f = document.createElement('iframe');
+  f.title = 'Preview animasi';
+  f.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+  f.style.width = dim.vw + 'px'; f.style.height = dim.vh + 'px';
+  const loaded = new Promise(res => {
+    f.onload = () => res(f);
+    setTimeout(() => res(f), 8000);
+  });
+  f.srcdoc = compose(dim.scale) + bgCss();
+  container.appendChild(f);
+  return loaded;
+}
+
+/* ---------- preview ---------- */
+const MOMENT = 2000;
+let pv = null, t = 0, last = 0, paused = false, busy = false, gen = 0;
+function fit() {
+  const d = size();
+  const maxW = $('wrap').clientWidth || 600, maxH = 460;
+  const k = Math.min(maxW / d.vw, maxH / d.vh);
+  $('box').style.width = d.vw * k + 2 + 'px'; $('box').style.height = d.vh * k + 2 + 'px';
+  if (pv) pv.style.transform = 'scale(' + k + ')';
+}
+async function refresh() {
+  const g = ++gen, d = size();
+  $('err').textContent = ''; $('box').textContent = ''; pv = null; t = 0; paused = false;
+  $('info').textContent = 'Ukuran hasil: ' + d.w + ' × ' + d.h + ' piksel. Kanvas desain di dalam kode: ' + d.vw + ' × ' + d.vh + ' px.';
+  const p = mount($('box'), d);
+  const f = $('box').firstChild;
+  pv = f; fit();
+  await p;
+  if (g !== gen) return;
+  $('box').style.background = $('bg').value === 'code' ? '#fff' : '';
+  // preview dibekukan pada momen yang sama dengan hasil unduhan
+  await f.contentWindow.document.fonts.ready;
+  f.contentWindow.__clock && f.contentWindow.__clock.advance(MOMENT);
+}
+addEventListener('message', e => { if (e.data && e.data.studioError) $('err').textContent = 'Error di kode: ' + e.data.studioError; });
+
+/* ---------- memotret DOM menjadi gambar ---------- */
+const XH = 'http://www.w3.org/1999/xhtml';
+const SKIP = /^(script|style|noscript|template|link|meta|title)$/i;
+let probe; const defaults = new Map();
+function defaultStyle(el) {
+  const key = el.namespaceURI + el.localName;
+  if (!defaults.has(key)) {
+    if (!probe) { probe = document.createElement('iframe'); probe.style.cssText = 'position:fixed;left:-9999px;width:10px;height:10px'; document.body.appendChild(probe); }
+    const d = probe.contentDocument, n = d.createElementNS(el.namespaceURI, el.localName);
+    d.body.appendChild(n);
+    const cs = probe.contentWindow.getComputedStyle(n), o = {};
+    for (const p of cs) o[p] = cs.getPropertyValue(p);
+    n.remove(); defaults.set(key, o);
+  }
+  return defaults.get(key);
+}
+function styleText(cs, parentCs, def) {
+  let out = '';
+  for (const p of cs) {
+    if (p.startsWith('animation') || p.startsWith('transition')) continue;
+    const v = cs.getPropertyValue(p);
+    if (def && parentCs && v === def[p] && v === parentCs.getPropertyValue(p)) continue;
+    out += p + ':' + v + ';';
+  }
+  return out + 'animation:none;transition:none;';
+}
+const imgCache = new Map();
+function imageData(el, w, h) {
+  if (el.src.startsWith('data:')) return el.src;
+  if (!imgCache.has(el.src)) {
+    try {
+      const c = document.createElement('canvas'); c.width = el.naturalWidth || w; c.height = el.naturalHeight || h;
+      c.getContext('2d').drawImage(el, 0, 0);
+      imgCache.set(el.src, c.toDataURL());
+    } catch (e) { $('err').textContent = 'Sebagian gambar dari situs lain tidak bisa ikut diekspor. Gunakan gambar data URI.'; imgCache.set(el.src, ''); }
+  }
+  return imgCache.get(el.src);
+}
+function cloneNode(win, el, out, parentCs, rules) {
+  const tag = el.localName, cs = win.getComputedStyle(el);
+  if (cs.display === 'none') return null;
+  const replaced = tag === 'canvas' || tag === 'video';
+  const root = tag === 'body';
+  const n = replaced ? out.createElementNS(XH, 'img') : out.createElementNS(el.namespaceURI, root ? 'div' : tag);
+  for (const a of el.attributes) {
+    if (/^on/i.test(a.name) || a.name === 'style' || (replaced && a.name === 'src')) continue;
+    try { n.setAttributeNS(a.namespaceURI, a.name, a.value); } catch (_) {}
+  }
+  n.setAttribute('style', styleText(cs, parentCs, root || replaced ? null : defaultStyle(el)));
+  if (replaced) {
+    try {
+      let src;
+      if (tag === 'canvas') src = el.toDataURL();
+      else { const c = document.createElement('canvas'); c.width = el.videoWidth; c.height = el.videoHeight; c.getContext('2d').drawImage(el, 0, 0); src = c.toDataURL(); }
+      n.setAttribute('src', src);
+    } catch (_) {}
+    return n;
+  }
+  if (tag === 'img') { n.removeAttribute('srcset'); n.setAttribute('src', imageData(el, el.width, el.height)); }
+  if (tag === 'input') n.setAttribute('value', el.value);
+  for (const pseudo of ['before', 'after']) {
+    const ps = win.getComputedStyle(el, '::' + pseudo);
+    if (ps.content && ps.content !== 'none' && ps.content !== 'normal') {
+      const cls = 'sx' + rules.length;
+      rules.push('.' + cls + '::' + pseudo + '{content:' + ps.content + ';' + styleText(ps) + '}');
+      n.setAttribute('class', (n.getAttribute('class') || '') + ' ' + cls);
+    }
+  }
+  if (tag === 'textarea') { n.textContent = el.value; return n; }
+  for (const ch of el.childNodes) {
+    if (ch.nodeType === 3) n.appendChild(out.createTextNode(ch.nodeValue.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')));
+    else if (ch.nodeType === 1 && !SKIP.test(ch.localName)) {
+      const c = cloneNode(win, ch, out, cs, rules);
+      if (c) n.appendChild(c);
+    }
+  }
+  return n;
+}
+const hasBg = cs => cs.backgroundImage !== 'none' || !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor);
+
+async function snapshot(win, dim, ctx, alpha) {
+  const doc = win.document, body = doc.body;
+  const hs = win.getComputedStyle(doc.documentElement), bs = win.getComputedStyle(body);
+  const bg = hasBg(hs) ? hs : bs;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, dim.w, dim.h);
+  if (!alpha) {
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, dim.w, dim.h);
+    if (hasBg(bg)) { ctx.fillStyle = bg.backgroundColor; ctx.fillRect(0, 0, dim.w, dim.h); }
+  }
+  // jalan cepat: halaman yang isinya hanya canvas tanpa efek CSS
+  const kids = [...body.children].filter(e => !SKIP.test(e.localName));
+  const plain = kids.length && bg.backgroundImage === 'none' && !body.innerText.trim() && kids.every(e => {
+    if (e.localName !== 'canvas') return false;
+    const s = win.getComputedStyle(e);
+    return s.transform === 'none' && s.opacity === '1' && s.filter === 'none' && s.mixBlendMode === 'normal' && !hasBg(s) && s.borderStyle === 'none' && s.borderRadius === '0px';
+  });
+  if (plain) {
+    for (const c of kids) {
+      const r = c.getBoundingClientRect();
+      if (r.width && r.height && c.width && c.height) ctx.drawImage(c, r.left * dim.scale, r.top * dim.scale, r.width * dim.scale, r.height * dim.scale);
+    }
+    return;
+  }
+  const out = document.implementation.createDocument(XH, 'html');
+  const rules = [];
+  for (const sheet of doc.styleSheets) {
+    try { for (const r of sheet.cssRules) if (r.type === 5 && r.cssText.includes('data:')) rules.push(r.cssText); } catch (_) {}
+  }
+  const wrap = out.createElementNS(XH, 'div');
+  let ws = 'position:relative;overflow:hidden;width:' + dim.vw + 'px;height:' + dim.vh + 'px;';
+  for (const p of ['color', 'font-family', 'font-size', 'font-weight', 'line-height', 'text-align', 'direction']) ws += p + ':' + hs.getPropertyValue(p) + ';';
+  if (!alpha) for (const p of ['background-color', 'background-image', 'background-size', 'background-position', 'background-repeat']) ws += p + ':' + bg.getPropertyValue(p) + ';';
+  wrap.setAttribute('style', ws);
+  const b = cloneNode(win, body, out, hs, rules);
+  if (b) {
+    if (bg === bs || alpha) b.style.background = 'none';
+    wrap.appendChild(b);
+  }
+  if (rules.length) { const s = out.createElementNS(XH, 'style'); s.textContent = rules.join('\n'); wrap.insertBefore(s, wrap.firstChild); }
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + dim.w + '" height="' + dim.h + '" viewBox="0 0 ' + dim.vw + ' ' + dim.vh + '"><foreignObject width="100%" height="100%">' + new XMLSerializer().serializeToString(wrap) + '</foreignObject></svg>';
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.toWellFormed ? svg.toWellFormed() : svg);
+  await img.decode();
+  ctx.drawImage(img, 0, 0, dim.w, dim.h);
+}
+
+/* ---------- ZIP tanpa kompresi ---------- */
+const CRC = Array.from({length: 256}, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+function zip(files) {
+  const parts = [], central = []; let offset = 0, csize = 0;
+  const enc = new TextEncoder();
+  for (const {name, data} of files) {
+    let c = 0xffffffff; for (const byte of data) c = CRC[(c ^ byte) & 255] ^ (c >>> 8); c = (c ^ 0xffffffff) >>> 0;
+    const nm = enc.encode(name);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(12, 33, true);
+    h.setUint32(14, c, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
+    const d = new DataView(new ArrayBuffer(46));
+    d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(14, 33, true);
+    d.setUint32(16, c, true); d.setUint32(20, data.length, true); d.setUint32(24, data.length, true); d.setUint16(28, nm.length, true); d.setUint32(42, offset, true);
+    parts.push(h.buffer, nm, data); central.push(d.buffer, nm);
+    offset += 30 + nm.length + data.length; csize += 46 + nm.length;
+  }
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, csize, true); e.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, e.buffer], {type: 'application/zip'});
+}
+
+/* ---------- pembuat video ---------- */
+async function videoWriter(kind, dim, fps) {
+  if (!window.VideoEncoder) throw new Error('Browser ini belum mendukung pembuatan video. Pakai Chrome atau Edge terbaru, atau pilih GIF.');
+  const bitrate = Math.round(Math.min(40e6, Math.max(2e6, dim.w * dim.h * fps * 0.15)));
+  const list = kind === 'mp4'
+    ? [['avc1.640028', 'avc'], ['avc1.64002a', 'avc'], ['avc1.640033', 'avc'], ['avc1.640034', 'avc'], ['avc1.42003e', 'avc']]
+    : [['vp09.00.40.08', 'V_VP9'], ['vp09.00.51.08', 'V_VP9'], ['vp8', 'V_VP8']];
+  let config, id;
+  for (const [codec, name] of list) {
+    const c = {codec, width: dim.w, height: dim.h, bitrate, framerate: fps};
+    if ((await VideoEncoder.isConfigSupported(c)).supported) { config = c; id = name; break; }
+  }
+  if (!config) throw new Error('Browser ini tidak bisa membuat ' + kind.toUpperCase() + ' pada ukuran ' + dim.w + '×' + dim.h + '. Coba resolusi lebih kecil atau jenis ' + (kind === 'mp4' ? 'WebM' : 'MP4') + '.');
+  const M = kind === 'mp4' ? Mp4Muxer : WebMMuxer;
+  const target = new M.ArrayBufferTarget();
+  const opts = {target, video: {codec: id, width: dim.w, height: dim.h, frameRate: fps}};
+  if (kind === 'mp4') opts.fastStart = 'in-memory';
+  const muxer = new M.Muxer(opts);
+  let failure = null;
+  const encoder = new VideoEncoder({output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => failure = e});
+  encoder.configure(config);
+  return {
+    async add(canvas, i) {
+      if (failure) throw failure;
+      const frame = new VideoFrame(canvas, {timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps)});
+      encoder.encode(frame, {keyFrame: i % (fps * 2) === 0}); frame.close();
+      while (encoder.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 5));
+    },
+    async finish() {
+      await encoder.flush(); if (failure) throw failure;
+      muxer.finalize(); encoder.close();
+      return new Blob([target.buffer], {type: 'video/' + kind});
+    }
+  };
+}
+
+/* ---------- ekspor ---------- */
+let cancelled = false;
+const toBlob = (canvas, type) => new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('Gagal membuat gambar')), type, 0.95));
+let ready = null; // file yang sudah jadi
+
+const OPAQUE = [];
+const NS = 'http://www.w3.org/2000/svg';
+const PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'opacity', 'display', 'visibility', 'stop-color', 'stop-opacity', 'font-family', 'font-size', 'font-weight', 'text-anchor', 'transform', 'transform-origin', 'transform-box'];
+function copySvg(win, el) {
+  const copy = el.cloneNode(true), from = [el, ...el.querySelectorAll('*')], to = [copy, ...copy.querySelectorAll('*')];
+  from.forEach((n, i) => {
+    const cs = win.getComputedStyle(n);
+    to[i].setAttribute('style', PROPS.map(p => p + ':' + cs.getPropertyValue(p)).join(';'));
+  });
+  copy.querySelectorAll('script,style,foreignObject').forEach(n => n.remove());
+  [copy, ...copy.querySelectorAll('*')].forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name)) n.removeAttribute(a.name); }));
+  return copy;
+}
+function buildSvg(win, dim) {
+  const list = [...win.document.querySelectorAll('svg')].filter(s => !s.parentElement.closest('svg') && s.getBoundingClientRect().width);
+  if (!list.length) throw new Error('Tidak ada elemen <svg> yang tampil. Menu ini mengekspor vector dari kode SVG. Untuk HTML atau canvas biasa, pakai menu Gambar.');
+  const one = list.length === 1;
+  const root = document.createElementNS(NS, 'svg');
+  root.setAttribute('width', dim.w); root.setAttribute('height', dim.h);
+  root.setAttribute('viewBox', '0 0 ' + (one ? dim.w + ' ' + dim.h : dim.vw + ' ' + dim.vh));
+  if ($('bg').value === 'solid') {
+    const r = document.createElementNS(NS, 'rect');
+    r.setAttribute('width', '100%'); r.setAttribute('height', '100%'); r.setAttribute('fill', $('color').value); root.appendChild(r);
+  }
+  for (const el of list) {
+    const b = el.getBoundingClientRect(), c = copySvg(win, el);
+    if (!c.getAttribute('viewBox')) c.setAttribute('viewBox', '0 0 ' + b.width + ' ' + b.height);
+    const box = one ? [0, 0, dim.w, dim.h] : [b.left, b.top, b.width, b.height];
+    ['x', 'y', 'width', 'height'].forEach((k, i) => c.setAttribute(k, box[i]));
+    root.appendChild(c);
+  }
+  return {root, text: new XMLSerializer().serializeToString(root)};
+}
+function shapes(root) {
+  return [...root.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon,text')].map((n, i) => {
+    const row = {no: i + 1, bentuk: n.localName};
+    for (const a of n.attributes) if (a.name !== 'style') row[a.name] = a.value;
+    for (const p of ['fill', 'stroke', 'stroke-width']) row[p] = n.style.getPropertyValue(p);
+    if (n.localName === 'text') row.teks = n.textContent;
+    return row;
+  });
+}
+async function raster(text, w, h) {
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text);
+  await img.decode();
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.getContext('2d').drawImage(img, 0, 0, w, h);
+  return toBlob(c, 'image/png');
+}
+async function render(fmt) {
+  const dim = size();
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;left:-20000px;top:0';
+  document.body.appendChild(holder);
+  let out;
+  try {
+    const win = (await mount(holder, dim)).contentWindow;
+    await win.document.fonts.ready;
+    win.__clock.advance(MOMENT);
+    out = buildSvg(win, dim);
+  } finally { holder.remove(); }
+  if (fmt === 'svg') return new Blob([out.text], {type: 'image/svg+xml'});
+  if (fmt === 'png') return raster(out.text, dim.w, dim.h);
+  if (fmt === 'ico') {
+    const n = Math.min(256, Math.max(dim.w, dim.h));
+    out.root.setAttribute('width', n); out.root.setAttribute('height', n);
+    const png = await raster(new XMLSerializer().serializeToString(out.root), n, n);
+    const head = new DataView(new ArrayBuffer(22));
+    head.setUint16(2, 1, true); head.setUint16(4, 1, true);
+    head.setUint8(6, n % 256); head.setUint8(7, n % 256);
+    head.setUint16(10, 1, true); head.setUint16(12, 32, true);
+    head.setUint32(14, png.size, true); head.setUint32(18, 22, true);
+    return new Blob([head.buffer, png], {type: 'image/x-icon'});
+  }
+  const rows = shapes(out.root);
+  if (fmt === 'json') return new Blob([JSON.stringify(rows, null, 2)], {type: 'application/json'});
+  const keys = [...new Set(rows.flatMap(Object.keys))];
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  return new Blob([[keys, ...rows.map(r => keys.map(k => r[k]))].map(r => r.map(q).join(',')).join('\r\n')], {type: 'text/csv'});
+}
+
+/* ---------- pilih folder penyimpanan ---------- */
+let dirHandle = null;
+function dirUi() {
+  $('dirInfo').textContent = dirHandle ? 'Lokasi simpan: folder "' + dirHandle.name + '"' : 'Lokasi simpan: folder Unduhan bawaan browser';
+  $('clearDir').hidden = !dirHandle;
+}
+$('pickDir').onclick = async () => {
+  if (!window.showDirectoryPicker) { $('status').textContent = 'Browser ini belum bisa memilih folder. Buka file di Chrome atau Edge di komputer.'; return; }
+  try {
+    dirHandle = await window.showDirectoryPicker({id: 'studio-simpan', mode: 'readwrite'});
+    dirUi(); $('status').textContent = '';
+  } catch (e) {
+    if (e.name !== 'AbortError') $('status').textContent = 'Folder tidak bisa dipilih di tampilan ini. Buka file HTML langsung di Chrome atau Edge.';
+  }
+};
+$('clearDir').onclick = () => { dirHandle = null; dirUi(); };
+// nama baru bila sudah ada, supaya file lama tidak tertimpa
+async function freeName(dir, name) {
+  const dot = name.lastIndexOf('.'), base = name.slice(0, dot), ext = name.slice(dot);
+  for (let n = 0; ; n++) {
+    const candidate = n ? base + ' (' + n + ')' + ext : name;
+    try { await dir.getFileHandle(candidate); }
+    catch (e) {
+      if (e.name === 'NotFoundError') return candidate;
+      if (e.name !== 'TypeMismatchError') throw e;
+    }
+  }
+}
+async function saveToDir(file, mb) {
+  try {
+    const name = await freeName(dirHandle, file.name);
+    const out = await (await dirHandle.getFileHandle(name, {create: true})).createWritable();
+    await out.write(file.blob); await out.close();
+    $('status').textContent = 'Tersimpan di folder "' + dirHandle.name + '": ' + name + ' (' + mb + ')';
+  } catch (e) {
+    $('status').textContent = 'Gagal menyimpan ke folder: ' + e.message + '. Pilih folder lagi, lalu klik "Unduh lagi".';
+  }
+  $('go').textContent = '⬇ Unduh lagi';
+}
+
+const downloadsReady = window.claude && window.claude.use ? window.claude.use('downloads') : undefined;
+async function save(file) {
+  const mb = (file.blob.size / 1048576).toFixed(2) + ' MB';
+  if (dirHandle) return saveToDir(file, mb);
+  if (downloadsReady !== undefined) {
+    const d = await downloadsReady;
+    if (!d) { $('status').textContent = 'Unduhan tidak tersedia di tampilan ini. Buka file HTML studio ini langsung di browser.'; return; }
+    try { await d.save({filename: file.name, data: file.blob}); $('status').textContent = 'Tersimpan: ' + file.name + ' (' + mb + ')'; }
+    catch (e) { $('status').textContent = e.code === 'declined' ? 'Unduhan dibatalkan. Klik "Unduh lagi" bila masih ingin menyimpan.' : 'Gagal mengunduh: ' + e.message; }
+  } else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file.blob); a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    $('status').textContent = 'Selesai: ' + file.name + ' (' + mb + ')';
+  }
+  $('go').textContent = '⬇ Unduh lagi';
+}
+function stale() { ready = null; $('go').textContent = '⬇ Buat & Unduh'; }
+
+$('go').onclick = async () => {
+  if (ready) return save(ready);
+  const fmt = $('fmt').value;
+  busy = true; cancelled = false; $('go').disabled = true; $('cancel').hidden = false;
+  $('prog').hidden = false; $('prog').value = 0; $('status').textContent = 'Menyiapkan…';
+  try {
+    const blob = await render(fmt);
+    ready = {blob, name: 'ikon.' + fmt};
+    await save(ready);
+  } catch (e) {
+    $('status').textContent = e && e.message || 'Ekspor gagal.';
+  } finally {
+    busy = false; last = 0; $('go').disabled = false; $('cancel').hidden = true; $('prog').hidden = true;
+  }
+};
+$('cancel').onclick = () => cancelled = true;
+
+/* ---------- antarmuka ---------- */
+const VEX = {html: '<svg viewBox="0 0 24 24">\n  <path class="star" d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.800 21.100l1.4-7L2 9.300l7-.8z"/>\n</svg>', css: 'body{margin:0;display:grid;place-items:center;height:100vh}\nsvg{width:80vmin;height:80vmin}\n.star{fill:#f5b301;stroke:#7a4b00;stroke-width:1;stroke-linejoin:round}', js: ''};
+const store = () => { try { localStorage.setItem('studio-vector', JSON.stringify({html: $('html').value, css: $('css').value, js: $('js').value})); } catch (_) {} };
+function load(o) { $('html').value = o.html || ''; $('css').value = o.css || ''; $('js').value = o.js || ''; }
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === b));
+  for (const k of ['html', 'css', 'js']) $(k).hidden = k !== b.dataset.t;
+});
+for (const k of ['html', 'css', 'js']) {
+  $(k).addEventListener('input', () => { store(); stale(); });
+  $(k).addEventListener('keydown', e => {
+    if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); $(k).setRangeText('  ', $(k).selectionStart, $(k).selectionEnd, 'end'); store(); stale(); }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); refresh(); }
+  });
+}
+$('example').onchange = e => { if (e.target.value === '') return; load(VEX); e.target.value = ''; store(); stale(); refresh(); };
+$('clear').onclick = () => { load({}); store(); stale(); refresh(); };
+$('refresh').onclick = () => { stale(); refresh(); };
+function sizeUi() {
+  const p = $('px').value, r = $('ratio').value;
+  $('ratio').disabled = !!p; $('res').disabled = !!p || r === 'custom';
+  document.querySelectorAll('.cust').forEach(e => e.hidden = !(p === 'custom' || (!p && r === 'custom')));
+}
+for (const id of ['px', 'ratio', 'res', 'cw', 'ch']) $(id).onchange = () => { sizeUi(); stale(); refresh(); };
+function formatUi() {
+  const opaque = OPAQUE.includes($('fmt').value), t = $('bg').querySelector('[value=transparent]');
+  t.disabled = opaque;
+  if (opaque && $('bg').value === 'transparent') $('bg').value = 'solid';
+  document.querySelectorAll('.solid').forEach(e => e.hidden = $('bg').value !== 'solid');
+}
+$('fmt').onchange = () => { const before = $('bg').value; formatUi(); stale(); if (before !== $('bg').value) refresh(); };
+$('bg').onchange = $('color').onchange = () => { formatUi(); stale(); refresh(); };
+addEventListener('resize', fit);
+
+let saved = null; try { saved = JSON.parse(localStorage.getItem('studio-vector')); } catch (_) {}
+load(saved || VEX);
+sizeUi(); formatUi(); refresh();
+</script>
+</body>
+</html>
